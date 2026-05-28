@@ -25,10 +25,10 @@ from .core.interaction.platform.bilibili import BilibiliAdminCookieAssistManager
 
 
 @register(
-    "stream_media_parser",
+    "流媒体解析",
     "xiaokangzaina",
     "流媒体解析，自动解析链接并发送图片或视频",
-    "1.0.0"
+    "1.2"
 )
 class VideoParserPlugin(Star):
 
