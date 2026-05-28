@@ -28,7 +28,7 @@ from .core.interaction.platform.bilibili import BilibiliAdminCookieAssistManager
     "流媒体解析",
     "xiaokangzaina",
     "流媒体解析，自动解析链接并发送图片或视频",
-    "1.2"
+    "1.2.0"
 )
 class VideoParserPlugin(Star):
 

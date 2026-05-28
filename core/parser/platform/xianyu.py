@@ -612,6 +612,8 @@ class XianyuParser(BaseVideoParser):
 
         return {
             "url": source_url,
+            "platform": "xianyu",
+            "parser": "xianyu",
             "title": title,
             "author": author,
             "desc": self._build_description(detail_data),

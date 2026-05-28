@@ -259,6 +259,31 @@ def _build_node_parts_for_link(
         enable_rich_media,
     )
 
+    metadata_text_node: Optional[Plain] = None
+    if enable_text_metadata:
+        text_parts: List[str] = []
+        title = str(metadata.get("title") or "").strip()
+        author = str(metadata.get("author") or "").strip()
+        desc = str(metadata.get("desc") or "").strip()
+        timestamp = str(metadata.get("timestamp") or "").strip()
+        source_url = str(metadata.get("url") or "").strip()
+
+        if title:
+            text_parts.append(f"标题：{title}")
+        if author:
+            text_parts.append(f"作者：{author}")
+        if timestamp:
+            text_parts.append(f"时间：{timestamp}")
+        if desc:
+            text_parts.append(desc)
+        if source_url:
+            text_parts.append(f"链接：{source_url}")
+        _append_media_skip_summary(text_parts, metadata)
+
+        if text_parts:
+            metadata_text_node = Plain("\n".join(text_parts))
+            nodes.append(metadata_text_node)
+
     media_nodes = build_media_nodes(
         metadata,
         use_local_files,
@@ -266,7 +291,7 @@ def _build_node_parts_for_link(
     )
     nodes.extend(media_nodes)
 
-    return nodes, None
+    return nodes, metadata_text_node
 
 
 def is_pure_image_gallery(nodes: List[Union[Plain, Image, Video]]) -> bool:
@@ -280,13 +305,20 @@ def is_pure_image_gallery(nodes: List[Union[Plain, Image, Video]]) -> bool:
     """
     has_video = False
     has_image = False
+    has_text = False
     for node in nodes:
         if isinstance(node, Video):
             has_video = True
             break
         elif isinstance(node, Image):
             has_image = True
-    return has_image and not has_video
+        elif isinstance(node, Plain):
+            text = str(getattr(node, "text", "") or getattr(node, "message", "") or "").strip()
+            if "标题：" in text or "价格：" in text or "链接：" in text:
+                has_text = True
+    # 闲鱼商品纯图也必须把标题/价格文本一起纳入普通打包流程，
+    # 避免只把图片作为图集节点发送。
+    return has_image and not has_video and not has_text
 
 
 def summarize_node_counts(

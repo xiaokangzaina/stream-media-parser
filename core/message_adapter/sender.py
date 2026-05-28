@@ -3,7 +3,7 @@ import os
 from typing import Any, List, Optional
 
 from astrbot.api.event import AstrMessageEvent
-from astrbot.api.message_components import Nodes, Plain, Image, Video, File, Node, Reply
+from astrbot.api.message_components import Nodes, Plain, Image, Video, Node, Reply
 
 from .node_builder import is_pure_image_gallery
 from ..logger import logger
@@ -31,17 +31,6 @@ class MessageSender:
         quote_message_id: str = "",
         video_files: Optional[List[str]] = None,
     ) -> None:
-        # 未打包模式下 Video 也走大视频兜底，避免本地视频超过平台 sendMsg 阈值后失败。
-        if isinstance(node, Video):
-            local_path = self._video_local_path(node)
-            candidates = []
-            if local_path:
-                candidates.append(local_path)
-            candidates.extend([p for p in (video_files or []) if p and p not in candidates])
-            for file_path in candidates:
-                if await self._send_large_video_file(event, file_path):
-                    return
-
         content = []
         if quote_message_id:
             content.append(Reply(id=quote_message_id))
@@ -53,15 +42,6 @@ class MessageSender:
             if not isinstance(node, Video):
                 raise
 
-        # Video 段发送失败后再次尝试文件兜底。
-        local_path = self._video_local_path(node)
-        candidates = []
-        if local_path:
-            candidates.append(local_path)
-        candidates.extend([p for p in (video_files or []) if p and p not in candidates])
-        for file_path in candidates:
-            if await self._send_large_video_file(event, file_path):
-                return
         raise
 
     def get_sender_info(self, event: AstrMessageEvent) -> tuple:
@@ -218,7 +198,7 @@ class MessageSender:
         event: AstrMessageEvent,
         flat_nodes: List[Node],
     ) -> None:
-        """合并转发失败后拆开发送；Video 优先按文件/群文件兜底。"""
+        """合并转发失败后拆开发送；Video 仅按视频消息发送。"""
         separator = "-------------------------------------"
         for node_idx, forward_node in enumerate(flat_nodes):
             content = list(getattr(forward_node, "content", None) or [])
@@ -344,61 +324,8 @@ class MessageSender:
         event: AstrMessageEvent,
         file_path: str,
     ) -> bool:
-        if not file_path or not os.path.exists(file_path):
-            return False
-
-        abs_path = os.path.abspath(file_path)
-        file_name = os.path.basename(abs_path)
-
-        # 1. AstrBot 标准 File 组件，适配多数平台。
-        try:
-            await event.send(event.chain_result([
-                File(name=file_name, file=abs_path)
-            ]))
-            logger.info(f"[media_parser] 大视频已按文件发送: {abs_path}")
-            return True
-        except Exception as e:
-            logger.warning(
-                f"[media_parser] 大视频 File 组件发送失败: {abs_path}, 错误: {e}"
-            )
-
-        # 2. aiocqhttp/NapCat 群聊兜底：直接调用 upload_group_file。
-        bot = getattr(event, "bot", None)
-        try:
-            platform = event.get_platform_name()
-            group_id = str(event.get_group_id() or "").strip()
-        except Exception:
-            platform = ""
-            group_id = ""
-
-        if platform == "aiocqhttp" and group_id and bot is not None:
-            group_ids = [group_id]
-            if group_id.isdigit():
-                group_ids.append(int(group_id))
-            path_variants = [abs_path, abs_path.replace("\\", "/")]
-            last_error = None
-            for gid in group_ids:
-                for upload_path in path_variants:
-                    try:
-                        await bot.call_action(
-                            "upload_group_file",
-                            group_id=gid,
-                            file=upload_path,
-                            name=file_name,
-                        )
-                        logger.info(
-                            f"[media_parser] 大视频已通过 upload_group_file 发送: {upload_path}"
-                        )
-                        return True
-                    except Exception as upload_e:
-                        last_error = upload_e
-                        logger.warning(
-                            f"[media_parser] upload_group_file 发送失败: "
-                            f"group={gid}, file={upload_path}, 错误: {upload_e}"
-                        )
-            if last_error:
-                logger.warning(f"[media_parser] 大视频 OneBot 文件兜底失败: {last_error}")
-
+        """保留兼容接口，但不再把视频自动上传为文件/群文件。"""
+        logger.debug(f"[media_parser] 跳过视频文件上传兜底: {file_path}")
         return False
 
     async def _send_large_media_node(
@@ -407,31 +334,13 @@ class MessageSender:
         node: Any,
         video_files: Optional[List[str]] = None,
     ) -> None:
-        # 大视频优先按文件发送，避免 NapCat/NTQQ sendMsg 发送 Video 超时。
-        if isinstance(node, Video):
-            local_path = self._video_local_path(node)
-            candidates = []
-            if local_path:
-                candidates.append(local_path)
-            candidates.extend([p for p in (video_files or []) if p and p not in candidates])
-            for file_path in candidates:
-                if await self._send_large_video_file(event, file_path):
-                    return
         try:
             await event.send(event.chain_result([node]))
         except Exception as e:
             logger.warning(f"发送大媒体节点失败: {e}")
             if isinstance(node, Video):
-                local_path = self._video_local_path(node)
-                candidates = []
-                if local_path:
-                    candidates.append(local_path)
-                candidates.extend([p for p in (video_files or []) if p and p not in candidates])
-                for file_path in candidates:
-                    if await self._send_large_video_file(event, file_path):
-                        return
                 try:
-                    await event.send(event.plain_result("大视频发送失败：视频消息和文件兜底均未成功，请检查 QQ/NapCat 文件发送限制。"))
+                    await event.send(event.plain_result("视频发送失败：已按视频消息发送，未自动上传为群文件。"))
                 except Exception:
                     pass
 
@@ -462,7 +371,7 @@ class MessageSender:
         )
         notice_text = (
             f"⚠️ 链接中包含超过{threshold_mb}MB的视频时"
-            f"将单独发送所有媒体"
+            f"将单独按视频消息发送所有媒体"
         )
         await event.send(event.plain_result(notice_text))
         for link_idx, link_nodes in enumerate(link_nodes_list):

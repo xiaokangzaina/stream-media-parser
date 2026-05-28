@@ -94,7 +94,8 @@
                 ],
                 "default": "开启"
             }
-        }
+        },
+        "collapsed": true
     },
     "trigger": {
         "description": "触发设置",
@@ -120,7 +121,8 @@
                     "解析视频"
                 ]
             }
-        }
+        },
+        "collapsed": true
     },
     "message": {
         "description": "消息与展示",
@@ -140,7 +142,8 @@
                         "type": "string",
                         "default": "流媒体解析bot为您服务 ٩( 'ω' )و"
                     }
-                }
+                },
+                "collapsed": true
             },
             "packing": {
                 "description": "消息打包",
@@ -180,11 +183,14 @@
                                 "hint": "文本、图片和视频节点总数达到该值时打包；0 = 不按节点数触发",
                                 "default": 5
                             }
-                        }
+                        },
+                        "collapsed": true
                     }
-                }
+                },
+                "collapsed": true
             }
-        }
+        },
+        "collapsed": true
     },
     "download": {
         "description": "媒体文件缓存目录",
@@ -214,7 +220,8 @@
                 "hint": "超过阈值单独发送，不放入消息集合，上限100MB，0 = 不限制",
                 "default": 100.0
             }
-        }
+        },
+        "collapsed": true
     },
     "permissions": {
         "description": "权限控制",
@@ -247,7 +254,8 @@
                         "type": "list",
                         "default": []
                     }
-                }
+                },
+                "collapsed": true
             },
             "blacklist": {
                 "description": "黑名单",
@@ -268,9 +276,11 @@
                         "type": "list",
                         "default": []
                     }
-                }
+                },
+                "collapsed": true
             }
-        }
+        },
+        "collapsed": true
     },
     "bilibili_enhanced": {
         "description": "B站增强",
@@ -323,9 +333,11 @@
                         "type": "int",
                         "default": 1440
                     }
-                }
+                },
+                "collapsed": true
             }
-        }
+        },
+        "collapsed": true
     },
     "proxy": {
         "description": "代理设置",
@@ -366,9 +378,11 @@
                         "type": "bool",
                         "default": true
                     }
-                }
+                },
+                "collapsed": true
             }
-        }
+        },
+        "collapsed": true
     },
     "admin": {
         "description": "管理与调试",
@@ -386,6 +400,7 @@
                 "hint": "输出完整工作流详细日志",
                 "default": false
             }
-        }
+        },
+        "collapsed": true
     }
 }

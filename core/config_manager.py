@@ -1,5 +1,6 @@
 """配置管理模块，负责默认值处理、类型转换与配置兜底。"""
 import os
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Tuple
 
@@ -411,6 +412,42 @@ class ConfigManager:
                 Config.DOWNLOAD_MANAGER_MAX_CONCURRENT
             ),
             20
+        )
+
+        self.download = DownloadConfig(
+            max_video_size_mb=max_video_size_mb,
+            large_video_threshold_mb=large_video_threshold_mb,
+            cache_dir=cache_dir,
+            cache_dir_available=check_cache_dir_available(cache_dir),
+            max_concurrent_downloads=max_concurrent,
+        )
+
+
+        # --- bilibili enhanced ---
+        bili_raw = config.get("bilibili_enhanced", {})
+        if not isinstance(bili_raw, dict):
+            bili_raw = {}
+        admin_assist_raw = bili_raw.get("admin_assist", {})
+        if not isinstance(admin_assist_raw, dict):
+            admin_assist_raw = {}
+        use_cookie = bool(bili_raw.get("use_cookie", False))
+        self.bilibili = BilibiliEnhancedConfig(
+            use_cookie=use_cookie,
+            cookie=str(bili_raw.get("cookie", "") or ""),
+            max_quality=BILIBILI_QUALITY_MAP.get(
+                str(bili_raw.get("max_quality", "不限制") or "不限制"),
+                0,
+            ),
+            cookie_feature_requested=use_cookie,
+            cookie_runtime_enabled=use_cookie and self.download.cache_dir_available,
+            cookie_runtime_file=str(Path(self.download.cache_dir) / "bilibili_cookie.json") if self.download.cache_dir else "",
+            enable_admin_assist=bool(admin_assist_raw.get("enable", False)),
+            admin_reply_timeout_minutes=self._parse_positive_int(
+                admin_assist_raw.get("reply_timeout_minutes", 1440), 1440
+            ),
+            admin_request_cooldown_minutes=self._parse_positive_int(
+                admin_assist_raw.get("request_cooldown_minutes", 1440), 1440
+            ),
         )
 
         # --- proxy ---
