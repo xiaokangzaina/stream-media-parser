@@ -1,0 +1,391 @@
+{
+    "parsers": {
+        "description": "解析器与输出模式",
+        "type": "object",
+        "hint": "关闭=不解析该平台；开启=解析并发送图片/视频",
+        "items": {
+            "bilibili": {
+                "description": "B站",
+                "type": "string",
+                "options": [
+                    "关闭",
+                    "开启"
+                ],
+                "default": "开启"
+            },
+            "douyin": {
+                "description": "抖音",
+                "type": "string",
+                "options": [
+                    "关闭",
+                    "开启"
+                ],
+                "default": "开启"
+            },
+            "tiktok": {
+                "description": "TikTok",
+                "type": "string",
+                "options": [
+                    "关闭",
+                    "开启"
+                ],
+                "default": "开启"
+            },
+            "kuaishou": {
+                "description": "快手",
+                "type": "string",
+                "options": [
+                    "关闭",
+                    "开启"
+                ],
+                "default": "开启"
+            },
+            "weibo": {
+                "description": "微博",
+                "type": "string",
+                "options": [
+                    "关闭",
+                    "开启"
+                ],
+                "default": "开启"
+            },
+            "xiaohongshu": {
+                "description": "小红书",
+                "type": "string",
+                "options": [
+                    "关闭",
+                    "开启"
+                ],
+                "default": "开启"
+            },
+            "xianyu": {
+                "description": "闲鱼",
+                "type": "string",
+                "options": [
+                    "关闭",
+                    "开启"
+                ],
+                "default": "开启"
+            },
+            "toutiao": {
+                "description": "今日头条",
+                "type": "string",
+                "options": [
+                    "关闭",
+                    "开启"
+                ],
+                "default": "开启"
+            },
+            "xiaoheihe": {
+                "description": "小黑盒",
+                "type": "string",
+                "options": [
+                    "关闭",
+                    "开启"
+                ],
+                "default": "开启"
+            },
+            "twitter": {
+                "description": "Twitter/X",
+                "type": "string",
+                "options": [
+                    "关闭",
+                    "开启"
+                ],
+                "default": "开启"
+            }
+        }
+    },
+    "trigger": {
+        "description": "触发设置",
+        "type": "object",
+        "items": {
+            "auto_parse": {
+                "description": "自动解析链接",
+                "type": "bool",
+                "default": true
+            },
+            "reply_trigger": {
+                "description": "回复触发解析",
+                "type": "bool",
+                "hint": "引用含链接的消息并附关键词即可触发解析",
+                "default": false
+            },
+            "keywords": {
+                "description": "手动触发关键词",
+                "type": "list",
+                "hint": "关闭自动解析时，消息含关键词才触发",
+                "default": [
+                    "视频解析",
+                    "解析视频"
+                ]
+            }
+        }
+    },
+    "message": {
+        "description": "消息与展示",
+        "type": "object",
+        "items": {
+            "opening": {
+                "description": "开场语",
+                "type": "object",
+                "items": {
+                    "enable": {
+                        "description": "发送开场语",
+                        "type": "bool",
+                        "default": true
+                    },
+                    "content": {
+                        "description": "开场语内容",
+                        "type": "string",
+                        "default": "流媒体解析bot为您服务 ٩( 'ω' )و"
+                    }
+                }
+            },
+            "packing": {
+                "description": "消息打包",
+                "type": "object",
+                "hint": "Napcat 存在兼容问题，请按需启用",
+                "items": {
+                    "mode": {
+                        "description": "打包模式",
+                        "type": "string",
+                        "options": [
+                            "不打包",
+                            "全部打包",
+                            "按条件打包"
+                        ],
+                        "default": "不打包"
+                    },
+                    "thresholds": {
+                        "description": "按条件打包阈值",
+                        "type": "object",
+                        "hint": "仅在选择“按条件打包”时生效；0 = 不按该项触发",
+                        "items": {
+                            "image_count": {
+                                "description": "图片数量",
+                                "type": "int",
+                                "hint": "图片总数达到该值时打包；0 = 不按图片数触发",
+                                "default": 3
+                            },
+                            "video_count": {
+                                "description": "视频数量",
+                                "type": "int",
+                                "hint": "视频总数达到该值时打包；0 = 不按视频数触发",
+                                "default": 2
+                            },
+                            "node_count": {
+                                "description": "节点数量",
+                                "type": "int",
+                                "hint": "文本、图片和视频节点总数达到该值时打包；0 = 不按节点数触发",
+                                "default": 5
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "download": {
+        "description": "媒体文件缓存目录",
+        "type": "object",
+        "items": {
+            "max_concurrent": {
+                "description": "最大并发下载数",
+                "type": "int",
+                "hint": "建议 3~5",
+                "default": 5
+            },
+            "cache_dir": {
+                "description": "媒体文件缓存目录",
+                "type": "string",
+                "hint": "非 Docker 环境自动使用 AstrBot 插件数据目录；Docker 环境可配置共享挂载目录",
+                "default": "/app/sharedFolder/video_parser/cache"
+            },
+            "max_video_size_mb": {
+                "description": "视频大小上限(MB)",
+                "type": "float",
+                "hint": "普通视频先预检；DASH/M3U8 下载后按实际大小兜底；0 = 不限制",
+                "default": 1000.0
+            },
+            "large_video_threshold_mb": {
+                "description": "大视频阈值(MB)",
+                "type": "float",
+                "hint": "超过阈值单独发送，不放入消息集合，上限100MB，0 = 不限制",
+                "default": 100.0
+            }
+        }
+    },
+    "permissions": {
+        "description": "权限控制",
+        "type": "object",
+        "hint": "优先级：个人白名单 > 个人黑名单 > 群组白名单 > 群组黑名单",
+        "items": {
+            "admin_id": {
+                "description": "管理员ID",
+                "type": "string",
+                "hint": "最高权限，接收私聊通知，自动加入白名单",
+                "default": ""
+            },
+            "whitelist": {
+                "description": "白名单",
+                "type": "object",
+                "hint": "启用但不配置名单会禁止所有用户",
+                "items": {
+                    "enable": {
+                        "description": "启用",
+                        "type": "bool",
+                        "default": false
+                    },
+                    "user": {
+                        "description": "用户",
+                        "type": "list",
+                        "default": []
+                    },
+                    "group": {
+                        "description": "群组",
+                        "type": "list",
+                        "default": []
+                    }
+                }
+            },
+            "blacklist": {
+                "description": "黑名单",
+                "type": "object",
+                "items": {
+                    "enable": {
+                        "description": "启用",
+                        "type": "bool",
+                        "default": false
+                    },
+                    "user": {
+                        "description": "用户",
+                        "type": "list",
+                        "default": []
+                    },
+                    "group": {
+                        "description": "群组",
+                        "type": "list",
+                        "default": []
+                    }
+                }
+            }
+        }
+    },
+    "bilibili_enhanced": {
+        "description": "B站增强",
+        "type": "object",
+        "items": {
+            "use_cookie": {
+                "description": "携带Cookie解析",
+                "type": "bool",
+                "hint": "缓存目录可用时，将 DASH 视频下载到缓存目录后发送",
+                "default": false
+            },
+            "cookie": {
+                "description": "Cookie",
+                "type": "string",
+                "default": ""
+            },
+            "max_quality": {
+                "description": "最高画质",
+                "type": "string",
+                "options": [
+                    "不限制",
+                    "4K",
+                    "1080P60",
+                    "1080P+",
+                    "1080P",
+                    "720P",
+                    "480P",
+                    "360P"
+                ],
+                "hint": "实际画质取决于账号权限和视频源",
+                "default": "不限制"
+            },
+            "admin_assist": {
+                "description": "管理员协助登录",
+                "type": "object",
+                "hint": "Cookie失效时私聊管理员协助重新登录；媒体文件缓存目录不可用时自动旁路",
+                "items": {
+                    "enable": {
+                        "description": "启用",
+                        "type": "bool",
+                        "default": false
+                    },
+                    "reply_timeout_minutes": {
+                        "description": "回复超时(分钟)",
+                        "type": "int",
+                        "default": 1440
+                    },
+                    "request_cooldown_minutes": {
+                        "description": "请求冷却(分钟)",
+                        "type": "int",
+                        "default": 1440
+                    }
+                }
+            }
+        }
+    },
+    "proxy": {
+        "description": "代理设置",
+        "type": "object",
+        "items": {
+            "address": {
+                "description": "代理地址",
+                "type": "string",
+                "hint": "格式：http://host:port 或 socks5://host:port",
+                "default": ""
+            },
+            "tiktok": {
+                "description": "TikTok解析与下载使用代理",
+                "type": "bool",
+                "default": false
+            },
+            "xiaoheihe_video": {
+                "description": "小黑盒视频下载使用代理",
+                "type": "bool",
+                "default": true
+            },
+            "twitter": {
+                "description": "Twitter代理",
+                "type": "object",
+                "items": {
+                    "parse": {
+                        "description": "解析",
+                        "type": "bool",
+                        "default": false
+                    },
+                    "image": {
+                        "description": "图片下载",
+                        "type": "bool",
+                        "default": true
+                    },
+                    "video": {
+                        "description": "视频下载",
+                        "type": "bool",
+                        "default": true
+                    }
+                }
+            }
+        }
+    },
+    "admin": {
+        "description": "管理与调试",
+        "type": "object",
+        "items": {
+            "clean_cache_keyword": {
+                "description": "清理缓存关键词",
+                "type": "string",
+                "hint": "管理员发送此关键词清除所有媒体缓存",
+                "default": "清理媒体"
+            },
+            "debug": {
+                "description": "Debug模式",
+                "type": "bool",
+                "hint": "输出完整工作流详细日志",
+                "default": false
+            }
+        }
+    }
+}
