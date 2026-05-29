@@ -2,97 +2,107 @@
     "parsers": {
         "description": "解析器与输出模式",
         "type": "object",
-        "hint": "关闭=不解析该平台；开启=解析并发送图片/视频",
+        "hint": "仅文本=只发送解析文本；仅富媒体=只发送图片/视频；全部发送=文本和富媒体都发送",
         "items": {
             "bilibili": {
                 "description": "B站",
                 "type": "string",
                 "options": [
-                    "关闭",
-                    "开启"
+                    "仅文本",
+                    "仅富媒体",
+                    "全部发送"
                 ],
-                "default": "开启"
+                "default": "全部发送"
             },
             "douyin": {
                 "description": "抖音",
                 "type": "string",
                 "options": [
-                    "关闭",
-                    "开启"
+                    "仅文本",
+                    "仅富媒体",
+                    "全部发送"
                 ],
-                "default": "开启"
+                "default": "全部发送"
             },
             "tiktok": {
                 "description": "TikTok",
                 "type": "string",
                 "options": [
-                    "关闭",
-                    "开启"
+                    "仅文本",
+                    "仅富媒体",
+                    "全部发送"
                 ],
-                "default": "开启"
+                "default": "全部发送"
             },
             "kuaishou": {
                 "description": "快手",
                 "type": "string",
                 "options": [
-                    "关闭",
-                    "开启"
+                    "仅文本",
+                    "仅富媒体",
+                    "全部发送"
                 ],
-                "default": "开启"
+                "default": "全部发送"
             },
             "weibo": {
                 "description": "微博",
                 "type": "string",
                 "options": [
-                    "关闭",
-                    "开启"
+                    "仅文本",
+                    "仅富媒体",
+                    "全部发送"
                 ],
-                "default": "开启"
+                "default": "全部发送"
             },
             "xiaohongshu": {
                 "description": "小红书",
                 "type": "string",
                 "options": [
-                    "关闭",
-                    "开启"
+                    "仅文本",
+                    "仅富媒体",
+                    "全部发送"
                 ],
-                "default": "开启"
+                "default": "全部发送"
             },
             "xianyu": {
                 "description": "闲鱼",
                 "type": "string",
                 "options": [
-                    "关闭",
-                    "开启"
+                    "仅文本",
+                    "仅富媒体",
+                    "全部发送"
                 ],
-                "default": "开启"
+                "default": "全部发送"
             },
             "toutiao": {
                 "description": "今日头条",
                 "type": "string",
                 "options": [
-                    "关闭",
-                    "开启"
+                    "仅文本",
+                    "仅富媒体",
+                    "全部发送"
                 ],
-                "default": "开启"
+                "default": "全部发送"
             },
             "xiaoheihe": {
                 "description": "小黑盒",
                 "type": "string",
                 "options": [
-                    "关闭",
-                    "开启"
+                    "仅文本",
+                    "仅富媒体",
+                    "全部发送"
                 ],
-                "default": "开启"
+                "default": "全部发送"
             },
             "twitter": {
                 "description": "Twitter/X",
                 "type": "string",
                 "options": [
-                    "关闭",
-                    "开启"
+                    "仅文本",
+                    "仅富媒体",
+                    "全部发送"
                 ],
-                "default": "开启"
+                "default": "全部发送"
             }
         },
         "collapsed": true

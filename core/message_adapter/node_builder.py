@@ -253,6 +253,11 @@ def _build_node_parts_for_link(
     enable_rich_media: bool = True
 ) -> tuple[List[Union[Plain, Image, Video]], Optional[Plain]]:
     nodes: List[Union[Plain, Image, Video]] = []
+    effective_text_metadata = _resolve_output_flag(
+        metadata,
+        "_enable_text_metadata",
+        enable_text_metadata,
+    )
     effective_rich_media = _resolve_output_flag(
         metadata,
         "_enable_rich_media",
@@ -260,7 +265,7 @@ def _build_node_parts_for_link(
     )
 
     metadata_text_node: Optional[Plain] = None
-    if enable_text_metadata:
+    if effective_text_metadata:
         text_parts: List[str] = []
         title = str(metadata.get("title") or "").strip()
         author = str(metadata.get("author") or "").strip()

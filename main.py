@@ -186,7 +186,8 @@ class VideoParserPlugin(Star):
     def _apply_output_flags(self, metadata_list) -> None:
         """将每条解析结果的有效输出开关写入 metadata。"""
         for metadata in metadata_list:
-            _, rich_enabled = self.config_manager.message.output_for_metadata(metadata)
+            text_enabled, rich_enabled = self.config_manager.message.output_for_metadata(metadata)
+            metadata["_enable_text_metadata"] = text_enabled
             metadata["_enable_rich_media"] = rich_enabled
 
 
@@ -197,16 +198,23 @@ class VideoParserPlugin(Star):
         """判断 metadata 在当前输出策略下是否可能构建出节点。"""
         if metadata.get("error"):
             return False
+        text_enabled = bool(
+            metadata.get(
+                "_enable_text_metadata",
+                True
+            )
+        )
         rich_enabled = bool(
             metadata.get(
                 "_enable_rich_media",
                 True
             )
         )
+        has_text = bool(metadata.get("title") or metadata.get("desc") or metadata.get("author"))
         has_media = bool(metadata.get("video_urls")) or bool(
             metadata.get("image_urls")
         )
-        return bool(rich_enabled and has_media)
+        return bool((text_enabled and has_text) or (rich_enabled and has_media))
 
     async def _handle_clean_cache(self, event: AstrMessageEvent):
         cache_dir = self.download_manager.cache_dir

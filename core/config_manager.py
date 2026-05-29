@@ -53,9 +53,9 @@ OUTPUT_MODE_RICH_ONLY = "仅富媒体"  # 兼容旧配置
 
 OUTPUT_MODE_FLAGS = {
     OUTPUT_MODE_DISABLED: (False, False),
-    OUTPUT_MODE_ENABLED: (False, True),
-    OUTPUT_MODE_ALL: (False, True),  # 兼容旧配置
-    OUTPUT_MODE_TEXT_ONLY: (False, False),
+    OUTPUT_MODE_ENABLED: (True, True),
+    OUTPUT_MODE_ALL: (True, True),
+    OUTPUT_MODE_TEXT_ONLY: (True, False),
     OUTPUT_MODE_RICH_ONLY: (False, True),
 }
 
