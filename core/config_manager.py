@@ -234,6 +234,7 @@ class PermissionConfig:
 class DownloadConfig:
     max_video_size_mb: float = 1000.0
     large_video_threshold_mb: float = Config.DEFAULT_LARGE_VIDEO_THRESHOLD_MB
+    twitter_private_relay_user_id: str = "3948398292"
     cache_dir: str = ""
     cache_dir_available: bool = False
     max_concurrent_downloads: int = Config.DOWNLOAD_MANAGER_MAX_CONCURRENT
@@ -397,6 +398,10 @@ class ConfigManager:
                 Config.MAX_LARGE_VIDEO_THRESHOLD_MB
             )
 
+        twitter_private_relay_user_id = str(
+            download_raw.get("twitter_private_relay_user_id", "3948398292") or ""
+        ).strip()
+
         configured_cache_dir = str(download_raw.get("cache_dir", "") or "").strip()
         if _is_docker_environment():
             cache_dir = configured_cache_dir or Config.DEFAULT_CACHE_DIR
@@ -417,6 +422,7 @@ class ConfigManager:
         self.download = DownloadConfig(
             max_video_size_mb=max_video_size_mb,
             large_video_threshold_mb=large_video_threshold_mb,
+            twitter_private_relay_user_id=twitter_private_relay_user_id,
             cache_dir=cache_dir,
             cache_dir_available=check_cache_dir_available(cache_dir),
             max_concurrent_downloads=max_concurrent,

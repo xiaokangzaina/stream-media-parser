@@ -54,6 +54,44 @@ class DouyinParser(ShortVideoParserMixin, BaseVideoParser):
             )
         return nickname
 
+    @staticmethod
+    def _looks_watermarked_video_url(url: str) -> bool:
+        """判断抖音视频地址是否明显为水印源。"""
+        lowered = (url or "").lower()
+        if "watermark=0" in lowered or "wm=0" in lowered:
+            return False
+        return any(
+            marker in lowered
+            for marker in ("watermark=1", "wm=1", "playwm", "/playwm")
+        )
+
+    @classmethod
+    def _extend_no_watermark_video_urls(
+        cls,
+        target: List[str],
+        candidates: List[str]
+    ) -> None:
+        for url in candidates:
+            if not url or cls._looks_watermarked_video_url(url):
+                continue
+            if url not in target:
+                target.append(url)
+
+    @staticmethod
+    def _build_no_watermark_play_urls(video_uri: str) -> List[str]:
+        """构造抖音无水印播放接口候选。"""
+        if not video_uri:
+            return []
+        query = (
+            f"video_id={video_uri}"
+            "&ratio=720p&line=0&watermark=0&media_type=4&improve_bitrate=1"
+        )
+        return [
+            f"https://www.douyin.com/aweme/v1/play/?{query}",
+            f"https://aweme.snssdk.com/aweme/v1/play/?{query}",
+            f"https://api.amemv.com/aweme/v1/play/?{query}",
+        ]
+
     @classmethod
     def _is_supported_douyin_media_url(cls, url: str) -> bool:
         if not cls._is_douyin_url(url):
@@ -192,20 +230,38 @@ class DouyinParser(ShortVideoParserMixin, BaseVideoParser):
             video_url_list: List[str] = []
             if not image_url_lists and "video" in item_info:
                 video_info_item = item_info["video"]
+
+                # 抖音页面返回的 play_addr 在部分作品里也可能是水印 CDN。
+                # 先构造 watermark=0 的播放接口，页面 CDN 仅作为后备。
                 play_addr = video_info_item.get("play_addr", {})
                 video_uri = play_addr.get("uri")
                 if isinstance(video_uri, str) and video_uri:
-                    if video_uri.endswith(".mp3"):
-                        video_url_list = [video_uri]
-                    elif video_uri.startswith("https://"):
-                        video_url_list = [video_uri]
+                    if video_uri.startswith(("http://", "https://")):
+                        self._extend_no_watermark_video_urls(video_url_list, [video_uri])
                     else:
-                        video_url_list = [
-                            (
-                                "https://www.douyin.com/aweme/v1/play/"
-                                f"?video_id={video_uri}"
-                            )
-                        ]
+                        self._extend_no_watermark_video_urls(
+                            video_url_list,
+                            self._build_no_watermark_play_urls(video_uri),
+                        )
+
+                for addr_key in (
+                    "play_addr",
+                    "play_addr_h264",
+                    "play_addr_bytevc1",
+                ):
+                    self._extend_no_watermark_video_urls(
+                        video_url_list,
+                        self._extract_nested_http_urls(video_info_item.get(addr_key)),
+                    )
+
+                for bit_rate in video_info_item.get("bit_rate") or []:
+                    if not isinstance(bit_rate, dict):
+                        continue
+                    for addr_key in ("play_addr", "play_addr_h264", "play_addr_bytevc1"):
+                        self._extend_no_watermark_video_urls(
+                            video_url_list,
+                            self._extract_nested_http_urls(bit_rate.get(addr_key)),
+                        )
 
             return {
                 "title": item_info.get("desc", ""),
@@ -314,6 +370,15 @@ class DouyinParser(ShortVideoParserMixin, BaseVideoParser):
 
     @staticmethod
     def _build_result_headers(user_agent: str) -> Dict[str, Dict[str, str]]:
+        douyin_video_headers = {
+            "Accept": "*/*",
+            "Accept-Language": "zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7",
+            "Accept-Encoding": "identity",
+            "Connection": "keep-alive",
+            "Range": "bytes=0-",
+            "Referer": DOUYIN_REFERER,
+            "Origin": "https://www.douyin.com",
+        }
         return {
             "image_headers": build_request_headers(
                 is_video=False,
@@ -323,7 +388,9 @@ class DouyinParser(ShortVideoParserMixin, BaseVideoParser):
             "video_headers": build_request_headers(
                 is_video=True,
                 referer=DOUYIN_REFERER,
+                origin="https://www.douyin.com",
                 user_agent=user_agent,
+                custom_headers=douyin_video_headers,
             ),
         }
 

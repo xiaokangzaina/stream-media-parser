@@ -72,6 +72,8 @@ class LinkBuildMeta(TypedDict):
     is_normal: bool
     video_files: List[str]
     temp_files: List[str]
+    platform: str
+    parser_name: str
     metadata_text_node: Optional[Any]
 
 

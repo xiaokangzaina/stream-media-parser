@@ -1,8 +1,96 @@
 {
-    "parsers": {
-        "description": "解析器与输出模式",
+    "permissions": {
+        "description": "01 权限控制",
         "type": "object",
-        "hint": "仅文本=只发送解析文本；仅富媒体=只发送图片/视频；全部发送=文本和富媒体都发送",
+        "hint": "最先配置。优先级：个人白名单 > 个人黑名单 > 群组白名单 > 群组黑名单；管理员自动拥有最高权限。",
+        "items": {
+            "admin_id": {
+                "description": "管理员ID（置顶）",
+                "type": "string",
+                "hint": "最高权限，接收私聊通知，自动加入白名单；留空则不指定。",
+                "default": ""
+            },
+            "whitelist": {
+                "description": "白名单模式",
+                "type": "object",
+                "hint": "开启后仅白名单用户/群组可用；开启但名单为空会禁止所有用户。",
+                "items": {
+                    "enable": {
+                        "description": "启用",
+                        "type": "bool",
+                        "default": false
+                    },
+                    "user": {
+                        "description": "用户",
+                        "type": "list",
+                        "default": []
+                    },
+                    "group": {
+                        "description": "群组",
+                        "type": "list",
+                        "default": []
+                    }
+                },
+                "collapsed": false
+            },
+            "blacklist": {
+                "description": "黑名单模式",
+                "type": "object",
+                "items": {
+                    "enable": {
+                        "description": "启用",
+                        "type": "bool",
+                        "default": false
+                    },
+                    "user": {
+                        "description": "用户",
+                        "type": "list",
+                        "default": []
+                    },
+                    "group": {
+                        "description": "群组",
+                        "type": "list",
+                        "default": []
+                    }
+                },
+                "collapsed": false,
+                "hint": "开启后黑名单用户/群组不可用；与白名单同时开启时白名单优先。"
+            }
+        },
+        "collapsed": false
+    },
+    "trigger": {
+        "description": "02 触发方式",
+        "type": "object",
+        "items": {
+            "auto_parse": {
+                "description": "自动解析链接",
+                "type": "bool",
+                "default": true
+            },
+            "reply_trigger": {
+                "description": "回复触发解析",
+                "type": "bool",
+                "hint": "引用含链接的消息并附关键词即可触发解析",
+                "default": false
+            },
+            "keywords": {
+                "description": "手动触发关键词",
+                "type": "list",
+                "hint": "关闭自动解析时，消息含关键词才触发",
+                "default": [
+                    "视频解析",
+                    "解析视频"
+                ]
+            }
+        },
+        "collapsed": true,
+        "hint": "控制链接自动解析、回复触发和手动关键词。"
+    },
+    "parsers": {
+        "description": "03 平台解析与发送模式",
+        "type": "object",
+        "hint": "按平台选择输出：仅文本、仅富媒体、全部发送。",
         "items": {
             "bilibili": {
                 "description": "B站",
@@ -107,35 +195,8 @@
         },
         "collapsed": true
     },
-    "trigger": {
-        "description": "触发设置",
-        "type": "object",
-        "items": {
-            "auto_parse": {
-                "description": "自动解析链接",
-                "type": "bool",
-                "default": true
-            },
-            "reply_trigger": {
-                "description": "回复触发解析",
-                "type": "bool",
-                "hint": "引用含链接的消息并附关键词即可触发解析",
-                "default": false
-            },
-            "keywords": {
-                "description": "手动触发关键词",
-                "type": "list",
-                "hint": "关闭自动解析时，消息含关键词才触发",
-                "default": [
-                    "视频解析",
-                    "解析视频"
-                ]
-            }
-        },
-        "collapsed": true
-    },
     "message": {
-        "description": "消息与展示",
+        "description": "04 消息展示与打包",
         "type": "object",
         "items": {
             "opening": {
@@ -200,10 +261,11 @@
                 "collapsed": true
             }
         },
-        "collapsed": true
+        "collapsed": true,
+        "hint": "配置开场语、合并转发/节点打包等展示行为。"
     },
     "download": {
-        "description": "媒体文件缓存目录",
+        "description": "05 下载与缓存",
         "type": "object",
         "items": {
             "max_concurrent": {
@@ -225,75 +287,23 @@
                 "default": 1000.0
             },
             "large_video_threshold_mb": {
-                "description": "大视频阈值(MB)",
+                "description": "视频转文件阈值(MB)",
                 "type": "float",
-                "hint": "超过阈值单独发送，不放入消息集合，上限100MB，0 = 不限制",
-                "default": 100.0
-            }
-        },
-        "collapsed": true
-    },
-    "permissions": {
-        "description": "权限控制",
-        "type": "object",
-        "hint": "优先级：个人白名单 > 个人黑名单 > 群组白名单 > 群组黑名单",
-        "items": {
-            "admin_id": {
-                "description": "管理员ID",
+                "hint": "超过阈值按文件发送，不作为视频消息发送；上限100MB，0 = 不转换文件",
+                "default": 20.0
+            },
+            "twitter_private_relay_user_id": {
+                "description": "X/Twitter私聊中转QQ",
                 "type": "string",
-                "hint": "最高权限，接收私聊通知，自动加入白名单",
-                "default": ""
-            },
-            "whitelist": {
-                "description": "白名单",
-                "type": "object",
-                "hint": "启用但不配置名单会禁止所有用户",
-                "items": {
-                    "enable": {
-                        "description": "启用",
-                        "type": "bool",
-                        "default": false
-                    },
-                    "user": {
-                        "description": "用户",
-                        "type": "list",
-                        "default": []
-                    },
-                    "group": {
-                        "description": "群组",
-                        "type": "list",
-                        "default": []
-                    }
-                },
-                "collapsed": true
-            },
-            "blacklist": {
-                "description": "黑名单",
-                "type": "object",
-                "items": {
-                    "enable": {
-                        "description": "启用",
-                        "type": "bool",
-                        "default": false
-                    },
-                    "user": {
-                        "description": "用户",
-                        "type": "list",
-                        "default": []
-                    },
-                    "group": {
-                        "description": "群组",
-                        "type": "list",
-                        "default": []
-                    }
-                },
-                "collapsed": true
+                "hint": "X/Twitter图片和视频先打包发送到此QQ，再从私聊消息转发到群；留空则关闭中转",
+                "default": "3948398292"
             }
         },
-        "collapsed": true
+        "collapsed": true,
+        "hint": "控制并发下载、缓存目录、视频大小限制和大文件发送策略。"
     },
     "bilibili_enhanced": {
-        "description": "B站增强",
+        "description": "06 B站增强",
         "type": "object",
         "items": {
             "use_cookie": {
@@ -347,10 +357,11 @@
                 "collapsed": true
             }
         },
-        "collapsed": true
+        "collapsed": true,
+        "hint": "Cookie、画质上限和管理员协助登录相关设置。"
     },
     "proxy": {
-        "description": "代理设置",
+        "description": "07 代理设置",
         "type": "object",
         "items": {
             "address": {
@@ -392,10 +403,11 @@
                 "collapsed": true
             }
         },
-        "collapsed": true
+        "collapsed": true,
+        "hint": "按平台控制解析和下载是否走代理。"
     },
     "admin": {
-        "description": "管理与调试",
+        "description": "08 管理与调试",
         "type": "object",
         "items": {
             "clean_cache_keyword": {
@@ -411,6 +423,7 @@
                 "default": false
             }
         },
-        "collapsed": true
+        "collapsed": true,
+        "hint": "缓存清理关键词和 Debug 日志开关。"
     }
 }

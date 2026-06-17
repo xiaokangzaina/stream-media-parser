@@ -440,6 +440,8 @@ def build_all_nodes(
                 is_normal=not is_large_media,
                 video_files=link_video_files,
                 temp_files=link_temp_files,
+                platform=str(metadata.get('platform') or ''),
+                parser_name=str(metadata.get('parser_name') or ''),
                 metadata_text_node=metadata_text_node,
             ))
         else:

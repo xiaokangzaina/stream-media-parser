@@ -56,7 +56,9 @@ class VideoParserPlugin(Star):
             max_concurrent_downloads=cfg.download.max_concurrent_downloads,
         )
 
-        self.message_sender = MessageSender()
+        self.message_sender = MessageSender(
+            twitter_private_relay_user_id=cfg.download.twitter_private_relay_user_id
+        )
         self._cleanup_tasks: set[asyncio.Task] = set()
         self.admin_cookie_assist = BilibiliAdminCookieAssistManager(
             context=self.context,
@@ -531,6 +533,7 @@ class VideoParserPlugin(Star):
                         build_result.link_metadata,
                         quote_user_message=False,
                         quote_message_id="",
+                        large_video_threshold_mb=cfg.download.large_video_threshold_mb,
                     )
 
                 if cfg.admin.debug_mode:
